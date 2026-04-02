@@ -1,0 +1,269 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<style>
+    .main-wrapper {
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 20px;
+        background-color: #000;
+    }
+
+    .insta-modal-style {
+        display: flex;
+        background: #111;
+        border: 1px solid #262626;
+        border-radius: 8px;
+        max-width: 1100px;
+        width: 100%;
+        min-height: 78vh;
+        overflow: hidden;
+    }
+
+    .media-side {
+        flex: 1.5;
+        background: #000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .media-side video, .media-side img {
+        max-width: 100%;
+        max-height: 78vh;
+        display: block;
+    }
+
+    .info-side {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: #111;
+        border-left: 1px solid #262626;
+        min-width: 340px;
+    }
+
+    .info-header {
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #262626;
+    }
+
+    .user-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        margin-right: 12px;
+        object-fit: cover;
+    }
+
+    .username {
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        color: #fff;
+    }
+
+    .comments-scroll-area {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 16px;
+    }
+
+    .info-footer {
+        border-top: 1px solid #262626;
+        padding: 12px 16px;
+    }
+
+    @media (max-width: 900px) {
+        .insta-modal-style {
+            flex-direction: column;
+        }
+
+        .info-side {
+            border-left: none;
+            border-top: 1px solid #262626;
+        }
+    }
+</style>
+
+<div class="main-wrapper">
+    <div class="insta-modal-style">
+
+        <div class="media-side">
+            {% if post.image %}
+                <img src="{{ post.image.url }}" alt="{{ post.title }}">
+            {% elif post.video %}
+                <video controls autoplay muted loop>
+                    <source src="{{ post.video.url }}">
+                </video>
+            {% endif %}
+        </div>
+
+        <div class="info-side">
+            <header class="info-header">
+                <img src="{{ post.author.avatar.url }}"
+                     onerror="this.src='/media/avatar.jpg';"
+                     class="user-avatar">
+                <a href="{% url 'user_profile' post.author.username %}" class="username">
+                    {{ post.author.username }}
+                </a>
+            </header>
+
+            <div class="comments-scroll-area">
+                <div style="margin-bottom:16px; font-size:14px; color:white; line-height:1.45;">
+                    <strong>{{ post.author.username }}</strong> {{ post.description }}
+                </div>
+
+                {% for comment in comments %}
+                    <div style="margin-bottom:14px; font-size:14px; color:white; line-height:1.4;">
+                        <strong>{{ comment.user.username }}</strong> {{ comment.text }}
+                        <div style="margin-top:4px; font-size:12px; color:#8e8e8e;">
+                            {{ comment.created_at|date:"d.m.Y H:i" }}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p style="color:#8e8e8e; font-size:14px;">No comments yet.</p>
+                {% endfor %}
+            </div>
+
+            <footer class="info-footer">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                    <div style="display:flex; align-items:center; gap:16px;">
+                        <button
+    id="detail-like-btn"
+    class="{% if is_liked %}liked{% endif %}"
+    data-post-id="{{ post.id }}"
+    style="
+        background:none;
+        border:none;
+        cursor:pointer;
+        padding:0;
+        font-size:24px;
+        line-height:1;
+        transition: transform 0.15s ease, color 0.15s ease;
+    ">
+    {% if is_liked %}
+        <i class="bi bi-heart-fill"></i>
+    {% else %}
+        <i class="bi bi-heart"></i>
+    {% endif %}
+</button>
+
+                        <a href="#comment-input"
+                           style="color:white; font-size:23px; text-decoration:none; line-height:1;">
+                            <i class="bi bi-chat"></i>
+                        </a>
+
+                        <a href="#"
+                           style="color:white; font-size:22px; text-decoration:none; line-height:1;">
+                            <i class="bi bi-send"></i>
+                        </a>
+                    </div>
+
+                    <a href="#"
+                       style="color:white; font-size:22px; text-decoration:none; line-height:1;">
+                        <i class="bi bi-bookmark"></i>
+                    </a>
+                </div>
+
+                <div id="detail-likes-count" style="font-size:14px; font-weight:600; margin-bottom:6px; color:white;">
+                    {{ likes_count }} likes
+                </div>
+
+                <div style="font-size:13px; color:#8e8e8e; margin-bottom:6px;">
+                    Просмотров: {{ post.views }}
+                </div>
+
+                <div class="post-date" style="color:#8e8e8e; font-size:11px; text-transform:uppercase; margin-bottom:14px;">
+                    {{ post.created_at|date:"d F Y" }}
+                </div>
+
+                <form method="post" class="comment-form" style="display:flex; align-items:center; gap:10px; border-top:1px solid #262626; padding-top:14px; margin-top:10px;">
+                    {% csrf_token %}
+                    <input
+                        id="comment-input"
+                        type="text"
+                        name="text"
+                        placeholder="Add a comment..."
+                        required
+                        style="
+                            flex:1;
+                            border:none;
+                            outline:none;
+                            background:transparent;
+                            color:white;
+                            font-size:14px;
+                        "
+                    >
+                    <button
+                        type="submit"
+                        style="
+                            background:none;
+                            border:none;
+                            color:#0095f6;
+                            font-weight:600;
+                            cursor:pointer;
+                            font-size:14px;
+                            padding:0;
+                        ">
+                        Post
+                    </button>
+                </form>
+            </footer>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function getCSRFToken() {
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+        cookie = cookie.trim();
+        if (cookie.startsWith('csrftoken=')) {
+            return cookie.substring('csrftoken='.length);
+        }
+    }
+    return '';
+}
+
+const detailLikeBtn = document.getElementById('detail-like-btn');
+
+if (detailLikeBtn) {
+    detailLikeBtn.addEventListener('click', function () {
+        const postId = this.dataset.postId;
+
+        fetch(`/post/${postId}/like/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCSRFToken(),
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.liked) {
+                this.innerHTML = '<i class="bi bi-heart-fill"></i>';
+                this.style.color = '#ff3040';
+                this.style.transform = 'scale(1.15)';
+            } else {
+                this.innerHTML = '<i class="bi bi-heart"></i>';
+                this.style.color = '#fff';
+                this.style.transform = 'scale(1)';
+            }
+
+            document.getElementById('detail-likes-count').textContent = `${data.likes_count} likes`;
+
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 120);
+        });
+    });
+}
+</script>
+{% endblock %}

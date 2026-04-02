@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+
+<style>
+    .chat-wrapper {
+        display: flex;
+        min-height: 85vh;
+        background: #000;
+        border: 1px solid #262626;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .chat-sidebar {
+        width: 360px;
+        border-right: 1px solid #262626;
+        background: #111;
+        padding: 20px 0;
+    }
+
+    .chat-title {
+        padding: 0 20px 16px 20px;
+        font-size: 22px;
+        font-weight: 700;
+        color: white;
+        border-bottom: 1px solid #262626;
+    }
+
+    .chat-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 20px;
+        text-decoration: none;
+        color: white;
+        transition: background-color 0.15s ease;
+    }
+
+    .chat-item:hover {
+        background: #1a1a1a;
+    }
+
+    .chat-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+    }
+
+    .chat-username {
+        font-size: 15px;
+        font-weight: 500;
+        color: white;
+    }
+
+    .badge-small {
+        margin-left: auto;
+        background: #ff3040;
+        color: white;
+        border-radius: 999px;
+        padding: 4px 8px;
+        font-size: 12px;
+        font-weight: 600;
+        min-width: 22px;
+        text-align: center;
+    }
+
+    .empty-chat {
+        color: #8e8e8e;
+        padding: 20px;
+        font-size: 14px;
+    }
+</style>
+
+<div class="chat-wrapper">
+    <div class="chat-sidebar">
+        <div class="chat-title">Messages</div>
+
+        {% for chat in chats %}
+            <a href="{% url 'chat' chat.user.id %}" class="chat-item">
+                <img
+                    src="{% if chat.user.avatar %}{{ chat.user.avatar.url }}{% else %}/media/avatar.jpg{% endif %}"
+                    onerror="this.src='/media/avatar.jpg';"
+                    class="chat-avatar"
+                    alt="{{ chat.user.username }}"
+                >
+
+                <span class="chat-username">{{ chat.user.username }}</span>
+
+                {% if chat.unread > 0 %}
+                    <span class="badge-small">{{ chat.unread }}</span>
+                {% endif %}
+            </a>
+        {% empty %}
+            <div class="empty-chat">No chats yet</div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

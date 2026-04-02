@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="reels-container">
+{% for reel in reels %}
+<div class="reel" data-id="{{ reel.id }}">
+    <video autoplay loop muted playsinline controls>
+        <source src="{{ reel.video.url }}">
+    </video>
+    <div class="user">@{{ reel.author.username }}</div>
+    <div class="actions">
+        <button class="like-btn">❤️ <span class="like-count">{{ reel.likes.count }}</span></button>
+        <button class="comment-btn">💬</button>
+    </div>
+    <div class="comments"></div>
+</div>
+{% endfor %}
+</div>
+
+<script>
+document.querySelectorAll('.like-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const reelDiv = btn.closest('.reel');
+        const reelId = reelDiv.dataset.id;
+        const res = await fetch(`/reels/${reelId}/like/`);
+        const data = await res.json();
+        btn.querySelector('.like-count').innerText = data.count;
+        btn.style.color = data.liked ? 'red' : 'black';
+    });
+});
+
+document.querySelectorAll('.comment-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const text = prompt('Comment kiriting:');
+        if (!text) return;
+        const reelDiv = btn.closest('.reel');
+        const reelId = reelDiv.dataset.id;
+        const formData = new FormData();
+        formData.append('text', text);
+        const res = await fetch(`/reels/${reelId}/comment/`, {method: 'POST', body: formData});
+        const data = await res.json();
+        const commentsDiv = reelDiv.querySelector('.comments');
+        commentsDiv.innerHTML += `<div><b>${data.author}:</b> ${data.text}</div>`;
+    });
+});
+</script>
+{% endblock %}

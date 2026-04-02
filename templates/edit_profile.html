@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Редактировать профиль{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 40px auto; background: #111; border: 1px solid #262626; padding: 30px; border-radius: 12px; color:white;">
+    <h1 style="margin-bottom: 20px; color:white;">Редактировать профиль</h1>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <style>
+            form p { margin-bottom: 14px; color: white; }
+            form label { display:block; margin-bottom:6px; color:white; }
+            form input, form textarea {
+                width: 100%;
+                padding: 10px;
+                border: 1px solid #363636;
+                border-radius: 8px;
+                box-sizing: border-box;
+                background: #1a1a1a;
+                color: white;
+            }
+        </style>
+        {{ form.as_p }}
+        <button type="submit" style="background:#0095f6; color:white; border:none; padding:10px 16px; border-radius:8px; cursor:pointer;">
+            Сохранить
+        </button>
+    </form>
+
+    <p style="margin-top: 16px;">
+        <a href="{% url 'profile' %}" style="color:#0095f6; text-decoration:none;">Назад в профиль</a>
+    </p>
+</div>
+{% endblock %}

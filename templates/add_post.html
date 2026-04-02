@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Добавить пост{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 40px auto; background: white; border: 1px solid #dbdbdb; padding: 30px; border-radius: 8px; text-align: center;">
+    <h1 style="font-family: 'Comic Sans MS', cursive; margin-bottom: 20px;">Загрузить публикацию</h1>
+    
+    <form method="post" enctype="multipart/form-data" style="text-align: left;">
+        {% csrf_token %}
+        <style>
+            p { margin-bottom: 15px; }
+            input, textarea, select { 
+                width: 100%; padding: 8px; border: 1px solid #dbdbdb; 
+                background: #fafafa; border-radius: 3px; box-sizing: border-box; 
+            }
+        </style>
+        {{ form.as_p }}
+        <button type="submit" style="width: 100%; background: #0095f6; color: white; border: none; padding: 7px; border-radius: 4px; font-weight: 600; cursor: pointer; margin-top: 10px;">
+            Опубликовать
+        </button>
+    </form>
+    
+    <p style="margin-top: 20px;"><a href="{% url 'home' %}" style="color: #0095f6; text-decoration: none; font-size: 14px;">Отмена</a></p>
+</div>
+{% endblock %}

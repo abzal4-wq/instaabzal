@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="padding:20px; color:white;">
+
+    <h2>Stories</h2>
+
+    <div style="display:flex; gap:15px; overflow-x:auto;">
+
+        {% for story in stories %}
+        <div style="text-align:center;">
+
+            <a href="{% url 'story_view' story.id %}">
+                <img src="{{ story.user.avatar.url }}" 
+                style="width:70px; height:70px; border-radius:50%;">
+            </a>
+
+            <div style="font-size:12px; margin-top:5px;">
+                {{ story.user.username }}
+            </div>
+            {% for story in stories %}
+                    <img src="{{ story.user.avatar.url }}">
+                    <p>{{ story.user.username }}</p>
+            {% endfor %}
+
+        </div>
+        {% empty %}
+        <p>No stories yet</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+{% endblock %}

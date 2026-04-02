@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+
+
+<div style="
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    background:black;
+">
+
+    {% if story.media %}
+        {% if ".mp4" in story.media.url %}
+            <video src="{{ story.media.url }}" autoplay controls style="max-height:90vh;"></video>
+        {% else %}
+            <img src="{{ story.media.url }}" style="max-height:90vh;">
+        {% endif %}
+    {% endif %}
+
+</div>
+
+
+<div style="max-width:500px;margin:auto;color:white">
+
+    <img src="{{ story.media.url }}" style="width:100%;border-radius:10px">
+
+    <!-- reply form -->
+    <form method="POST" style="margin-top:10px; display:flex; gap:10px;">
+        {% csrf_token %}
+        <input name="text" placeholder="Reply..." style="
+            flex:1;
+            padding:10px;
+            border-radius:20px;
+            border:none;
+            background:#222;
+            color:white;
+        ">
+        <button style="
+            background:#0095f6;
+            border:none;
+            padding:10px 15px;
+            border-radius:20px;
+            color:white;
+        ">
+            Send
+        </button>
+    </form>
+
+    <!-- replies -->
+    <div style="margin-top:20px;">
+        {% for r in story.replies.all %}
+            <div style="margin-bottom:8px;">
+                <b>{{ r.sender }}</b>: {{ r.text }}
+            </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

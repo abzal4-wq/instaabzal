@@ -1,0 +1,648 @@
+{% extends 'base.html' %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+<div>
+   <a href="{% url 'add_story' %}" 
+   style="color:white; background:#ff3040; padding:8px 15px; border-radius:8px;">
+   + Story
+</a>
+</div>
+
+<style>
+    .send-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.72);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        padding: 20px;
+    }
+
+    .send-modal-box {
+        width: 100%;
+        max-width: 420px;
+        background: #111;
+        border: 1px solid #262626;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .send-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 18px;
+        border-bottom: 1px solid #262626;
+        color: white;
+        font-size: 16px;
+        font-weight: 700;
+    }
+
+    .send-close-btn {
+        background: none;
+        border: none;
+        color: #a8a8a8;
+        font-size: 26px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .send-modal-search {
+        padding: 14px 16px;
+        border-bottom: 1px solid #262626;
+    }
+
+    .send-modal-search input {
+        width: 100%;
+        background: #1a1a1a;
+        border: 1px solid #363636;
+        color: white;
+        border-radius: 10px;
+        padding: 11px 14px;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .send-user-list {
+        max-height: 420px;
+        overflow-y: auto;
+    }
+
+    .send-user-item {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 14px 16px;
+        border: none;
+        border-bottom: 1px solid #1f1f1f;
+        background: transparent;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .send-user-item:hover {
+        background: #181818;
+    }
+
+    .send-user-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .send-user-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        display: block;
+    }
+
+    .send-user-text {
+        min-width: 0;
+    }
+
+    .send-user-username {
+        color: white;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.2;
+        margin-bottom: 4px;
+    }
+
+    .send-user-fullname {
+        color: #a8a8a8;
+        font-size: 13px;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 220px;
+    }
+
+    .send-user-action {
+        background: #0095f6;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .send-empty {
+        padding: 18px 16px;
+        color: #8e8e8e;
+        text-align: center;
+        font-size: 14px;
+    }
+
+
+    .feed-container {
+        max-width: 470px;
+        margin: 0 auto;
+        padding: 10px 0 30px 0;
+    }
+
+    .ig-post {
+        background: #000;
+        border: 1px solid #262626;
+        border-radius: 8px;
+        margin-bottom: 22px;
+        overflow: hidden;
+    }
+
+    .ig-post-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+    }
+
+    .ig-post-user {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        color: white;
+    }
+
+    .ig-post-user img {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .ig-post-username {
+        font-size: 14px;
+        font-weight: 600;
+        color: white;
+    }
+
+    .ig-post-media {
+        width: 100%;
+        background: #000;
+    }
+
+    .ig-post-media img,
+    .ig-post-media video {
+        width: 100%;
+        display: block;
+        max-height: 700px;
+        object-fit: cover;
+        background: #000;
+    }
+
+    .ig-post-actions {
+        padding: 10px 14px 6px 14px;
+    }
+
+    .ig-actions-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .ig-actions-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .ig-icon-btn,
+    .ig-icon-link {
+        background: none;
+        border: none;
+        color: white;
+        font-size: 24px;
+        padding: 0;
+        margin: 0;
+        line-height: 1;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .ig-icon-btn:hover,
+    .ig-icon-link:hover {
+        opacity: 0.8;
+        transform: scale(1.05);
+    }
+
+    .like-btn,
+    #detail-like-btn {
+        color: #fff;
+    }
+
+    .like-btn.liked,
+    #detail-like-btn.liked {
+        color: #ff3040;
+    }
+
+    .ig-post-meta {
+        padding: 0 14px 14px 14px;
+    }
+
+    .ig-likes {
+        font-size: 14px;
+        font-weight: 600;
+        color: white;
+        margin-bottom: 8px;
+    }
+
+    .ig-caption {
+        font-size: 14px;
+        line-height: 1.45;
+        color: white;
+        margin-bottom: 8px;
+        word-break: break-word;
+    }
+
+    .ig-caption strong {
+        margin-right: 6px;
+    }
+
+    .ig-comments-link {
+        display: inline-block;
+        font-size: 14px;
+        color: #a8a8a8;
+        text-decoration: none;
+        margin-bottom: 8px;
+    }
+
+    .ig-comments-link:hover {
+        color: #d1d1d1;
+    }
+
+    .ig-date {
+        font-size: 11px;
+        color: #737373;
+        text-transform: uppercase;
+        letter-spacing: 0.2px;
+    }
+
+    .ig-empty {
+        text-align: center;
+        color: #8e8e8e;
+        padding: 50px 0;
+        font-size: 15px;
+    }
+
+    @media (max-width: 768px) {
+        .feed-container {
+            max-width: 100%;
+            padding: 0 0 20px 0;
+        }
+
+        .ig-post {
+            border-left: none;
+            border-right: none;
+            border-radius: 0;
+            margin-bottom: 18px;
+        }
+    }
+
+    
+</style>
+<div style="
+    display:flex;
+    gap:15px;
+    overflow-x:auto;
+    padding:15px;
+    margin-bottom:20px;
+    background:#000;
+    border:1px solid #262626;
+    border-radius:10px;
+">
+
+    {% for story in stories %}
+    <div style="text-align:center;">
+
+        <a href="{% url 'story_view' story.id %}">
+            <img src="{{ story.user.avatar.url }}"
+                 onerror="this.src='/media/avatar.jpg';"
+                 style="
+                    width:70px;
+                    height:70px;
+                    border-radius:50%;
+                    border:2px solid #ff3040;
+                    object-fit:cover;
+                 ">
+        </a>
+
+        <div style="color:white; font-size:12px; margin-top:5px;">
+            {{ story.user.username }}
+        </div>
+
+    </div>
+    {% empty %}
+    <div style="color:#8e8e8e;">No stories</div>
+    {% endfor %}
+
+</div>
+
+<div class="feed-container">
+
+    {% for item in posts_with_data %}
+        {% with post=item.post %}
+        <div class="ig-post">
+
+            <div class="ig-post-header">
+                <a href="{% url 'user_profile' post.author.username %}" class="ig-post-user">
+                    <img src="{{ post.author.avatar.url }}"
+                         onerror="this.src='/media/avatar.jpg';"
+                         alt="{{ post.author.username }}">
+                    <span class="ig-post-username">{{ post.author.username }}</span>
+                </a>
+
+                <span style="color:#a8a8a8; font-size:20px;">•••</span>
+            </div>
+
+            <div class="ig-post-media">
+                {% if post.image %}
+                    <img src="{{ post.image.url }}" alt="{{ post.title }}">
+                {% elif post.video %}
+                    <video controls>
+                        <source src="{{ post.video.url }}">
+                    </video>
+                {% endif %}
+            </div>
+
+            <div class="ig-post-actions">
+                <div class="ig-actions-row">
+                    <div class="ig-actions-left">
+                        <button
+                            class="ig-icon-btn like-btn {% if item.is_liked %}liked{% endif %}"
+                            data-post-id="{{ post.id }}">
+                            {% if item.is_liked %}
+                                <i class="bi bi-heart-fill"></i>
+                            {% else %}
+                                <i class="bi bi-heart"></i>
+                            {% endif %}
+                        </button>
+
+                        <a href="{% url 'post_detail' post.id %}" class="ig-icon-link">
+                            <i class="bi bi-chat"></i>
+                        </a>
+
+                        <button
+    class="ig-icon-btn open-send-modal"
+    data-post-id="{{ post.id }}"
+    type="button">
+    <i class="bi bi-send"></i>
+</button>
+                    </div>
+
+                    <a href="#" class="ig-icon-link">
+                        <i class="bi bi-bookmark"></i>
+                    </a>
+                </div>
+            </div>
+
+      
+
+            <div class="ig-post-meta">
+                <div class="ig-likes likes-count-{{ post.id }}">
+                    {{ item.likes_count }} likes
+                </div>
+
+                <div class="ig-caption">
+                    <strong>{{ post.author.username }}</strong>
+                    {{ post.description|truncatechars:140 }}
+                </div>
+
+                <a href="{% url 'post_detail' post.id %}" class="ig-comments-link">
+                    View all comments
+                </a>
+
+                <a href="{% url 'reel_list' %}" style="color:#0095f6;">Reels</a>
+
+                <div class="ig-date">
+                    {{ post.created_at|date:"d M Y" }}
+                </div>
+            </div>
+
+        </div>
+        {% endwith %}
+    {% empty %}
+        <div class="ig-empty">Пока постов нет</div>
+    {% endfor %}
+
+</div>
+
+
+
+<div id="sendModal" class="send-modal-overlay">
+    <div class="send-modal-box">
+        <div class="send-modal-header">
+            <span>Share</span>
+            <button type="button" id="closeSendModal" class="send-close-btn">&times;</button>
+        </div>
+
+        <div class="send-modal-search">
+            <input type="text" id="sendSearchInput" placeholder="Search...">
+        </div>
+
+        <div id="sendUserList" class="send-user-list"></div>
+    </div>
+</div>
+    </div>
+</div>
+
+<script>
+const modal = document.getElementById('sendModal');
+const userList = document.getElementById('sendUserList');
+const closeSendModal = document.getElementById('closeSendModal');
+const sendSearchInput = document.getElementById('sendSearchInput');
+
+let selectedPostId = null;
+let allSendUsers = [];
+
+document.querySelectorAll('.open-send-modal').forEach(btn => {
+    btn.addEventListener('click', () => {
+        selectedPostId = btn.dataset.postId;
+        modal.style.display = 'flex';
+        if (sendSearchInput) {
+            sendSearchInput.value = '';
+        }
+        loadSendUsers();
+    });
+});
+
+if (closeSendModal) {
+    closeSendModal.addEventListener('click', () => {
+        modal.style.display = 'none';
+    });
+}
+
+if (modal) {
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            modal.style.display = 'none';
+        }
+    });
+}
+
+if (sendSearchInput) {
+    sendSearchInput.addEventListener('input', function () {
+        const q = this.value.trim().toLowerCase();
+
+        const filtered = allSendUsers.filter(user =>
+            user.username.toLowerCase().includes(q) ||
+            (user.full_name || '').toLowerCase().includes(q)
+        );
+
+        renderSendUsers(filtered);
+    });
+}
+
+function loadSendUsers() {
+    fetch('/send-users/')
+        .then(res => res.json())
+        .then(data => {
+            allSendUsers = data.users || [];
+            renderSendUsers(allSendUsers);
+        })
+        .catch(err => {
+            console.error(err);
+            userList.innerHTML = `<div class="send-empty">Xatolik yuz berdi</div>`;
+        });
+}
+
+function renderSendUsers(users) {
+    userList.innerHTML = '';
+
+    if (!users.length) {
+        userList.innerHTML = `<div class="send-empty">No users found</div>`;
+        return;
+    }
+
+    users.forEach(user => {
+        const row = document.createElement('div');
+        row.className = 'send-user-item';
+
+        row.innerHTML = `
+            <div class="send-user-left">
+                <img
+                    src="${user.avatar}"
+                    class="send-user-avatar"
+                    alt="${user.username}"
+                    onerror="this.src='/media/avatar.jpg';"
+                >
+                <div class="send-user-text">
+                    <div class="send-user-username">${user.username}</div>
+                    <div class="send-user-fullname">${user.full_name ? user.full_name : 'Instagram user'}</div>
+                </div>
+            </div>
+            <button class="send-user-action" type="button">Send</button>
+        `;
+
+        row.querySelector('.send-user-action').addEventListener('click', () => {
+            sendPost(selectedPostId, user.id);
+        });
+
+        userList.appendChild(row);
+    });
+}
+
+function getCSRFToken() {
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+        cookie = cookie.trim();
+        if (cookie.startsWith('csrftoken=')) {
+            return cookie.substring('csrftoken='.length);
+        }
+    }
+    return '';
+}
+
+function sendPost(postId, userId) {
+    fetch('/send-post/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCSRFToken(),
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: JSON.stringify({
+            post_id: postId,
+            user_id: userId
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'ok') {
+            modal.style.display = 'none';
+            alert('Post yuborildi');
+        } else {
+            alert(data.message || 'Xatolik yuz berdi');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert('Server xatoligi');
+    });
+}
+</script>
+
+<script>
+function getCSRFToken() {
+    const cookies = document.cookie.split(';');
+    for (let cookie of cookies) {
+        cookie = cookie.trim();
+        if (cookie.startsWith('csrftoken=')) {
+            return cookie.substring('csrftoken='.length);
+        }
+    }
+    return '';
+}
+
+document.querySelectorAll('.like-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+        const postId = this.dataset.postId;
+
+        fetch(`/post/${postId}/like/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCSRFToken(),
+                'X-Requested-With': 'XMLHttpRequest',
+            }
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.liked) {
+                this.innerHTML = '<i class="bi bi-heart-fill"></i>';
+                this.classList.add('liked');
+                this.style.transform = 'scale(1.15)';
+            } else {
+                this.innerHTML = '<i class="bi bi-heart"></i>';
+                this.classList.remove('liked');
+                this.style.transform = 'scale(1)';
+            }
+
+            const likesBlock = document.querySelector(`.likes-count-${postId}`);
+            if (likesBlock) {
+                likesBlock.innerText = `${data.likes_count} likes`;
+            }
+
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 120);
+        });
+    });
+});
+</script>
+{% endblock %}

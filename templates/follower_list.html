@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div style="max-width: 700px; margin: 0 auto; background:#111; border:1px solid #262626; border-radius:12px; overflow:hidden;">
+    <div style="padding:18px 20px; border-bottom:1px solid #262626; color:white; font-size:22px; font-weight:700;">
+        {{ title }}
+    </div>
+
+    {% for user_item in users %}
+    <a href="{% url 'user_profile' user_item.username %}" style="display:flex; align-items:center; gap:14px; padding:16px 20px; text-decoration:none; color:white; border-bottom:1px solid #1f1f1f;">
+        <img src="{{ user_item.avatar.url }}" onerror="this.src='/media/avatar.jpg';" style="width:50px; height:50px; border-radius:50%; object-fit:cover;">
+        <div>
+            <div style="font-weight:600;">{{ user_item.username }}</div>
+            <div style="font-size:13px; color:#a8a8a8;">{{ user_item.bio|default:"No bio" }}</div>
+        </div>
+    </a>
+    {% empty %}
+    <div style="padding:20px; color:#8e8e8e;">No users found</div>
+    {% endfor %}
+</div>
+{% endblock %}
